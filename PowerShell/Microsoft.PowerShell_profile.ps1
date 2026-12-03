@@ -23,6 +23,7 @@ if ([version]"2.1.0" -le (Get-Module PSReadLine).Version) {
     Set-PSReadlineOption -PredictionSource History
 }
 
+Set-PSReadLineKeyHandler -Key "ctrl+n" -Function AcceptNextSuggestionWord
 Set-PSReadLineKeyHandler -Key "ctrl+r" -ScriptBlock {
     [PSConsoleReadLine]::RevertLine()
     [PSConsoleReadLine]::Insert('<#SKIPHISTORY#> . $PROFILE')
@@ -34,10 +35,25 @@ Set-PSReadLineKeyHandler -Key "ctrl+d" -ScriptBlock {
     [PSConsoleReadLine]::AcceptLine()
 }
 Set-PSReadLineKeyHandler -Key "alt+c" -ScriptBlock {
-    [PSConsoleReadLine]::Insert('| scb')
+    [PSConsoleReadLine]::Insert('|scb')
 }
 Set-PSReadLineKeyHandler -Key "alt+l" -ScriptBlock {
-    [PSConsoleReadLine]::Insert(' | ')
+    [PSConsoleReadLine]::Insert('|')
+}
+Set-PSReadLineKeyHandler -Key "alt+v" -ScriptBlock {
+    [PSConsoleReadLine]::Insert("|sv ")
+}
+Set-PSReadLineKeyHandler -Key "ctrl+k,s" -ScriptBlock {
+    [PSConsoleReadLine]::Insert("|select -")
+    [PSConsoleReadLine]::MenuComplete()
+}
+Set-PSReadLineKeyHandler -Key "ctrl+k,w" -ScriptBlock {
+    [PSConsoleReadLine]::Insert("|?{}")
+    [PSConsoleReadLine]::BackwardChar()
+}
+Set-PSReadLineKeyHandler -Key "ctrl+k,f" -ScriptBlock {
+    [PSConsoleReadLine]::Insert("|%{}")
+    [PSConsoleReadLine]::BackwardChar()
 }
 Set-PSReadLineKeyHandler -Key "ctrl+V", "alt+p" -ScriptBlock {
     (Get-Clipboard).Split("`n").ForEach({$_.Replace("`r", "")}) | Set-Variable -Name "CLIPPING" -Scope Global
@@ -141,6 +157,23 @@ Set-PSReadLineKeyHandler -Key "ctrl+g" -ScriptBlock {
     [PSConsoleReadLine]::RevertLine()
     [PSConsoleReadLine]::Insert('<#SKIPHISTORY#> fzghq')
     [PSConsoleReadLine]::AcceptLine()
+}
+
+function fromTSV {
+    param(
+        [switch]$headerless
+    )
+    $lines = @($input)
+    if (-not $headerless -and $lines.Count -lt 2) {
+        Write-Error "Input must contain at least two lines when headerless is not specified."
+        return
+    }
+    if ($headerless -and $lines.Count -gt 0) {
+        $columnCount = ($lines[0] -split "`t").Count
+        $header = 1..$columnCount | ForEach-Object { "col{0}" -f $_ }
+        $lines = @(($header -join "`t")) + $lines
+    }
+    $lines | ConvertFrom-Csv -Delimiter "`t"
 }
 
 function prompt {
