@@ -19,11 +19,7 @@ Set-PSReadlineOption -HistoryNoDuplicates `
     }
     return $true
 }
-if ([version]"2.1.0" -le (Get-Module PSReadLine).Version) {
-    Set-PSReadlineOption -PredictionSource History
-}
 
-Set-PSReadLineKeyHandler -Key "ctrl+n" -Function AcceptNextSuggestionWord
 Set-PSReadLineKeyHandler -Key "ctrl+r" -ScriptBlock {
     [PSConsoleReadLine]::RevertLine()
     [PSConsoleReadLine]::Insert('<#SKIPHISTORY#> . $PROFILE')
@@ -57,12 +53,16 @@ Set-PSReadLineKeyHandler -Key "ctrl+k,f" -ScriptBlock {
 }
 Set-PSReadLineKeyHandler -Key "ctrl+V", "alt+p" -ScriptBlock {
     (Get-Clipboard).Split("`n").ForEach({$_.Replace("`r", "")}) | Set-Variable -Name "CLIPPING" -Scope Global
-    
     $line = $pos = $null
     [PSConsoleReadLine]::GetBufferState([ref]$line, [ref]$pos)
     if ($line.Trim() -eq "") {
         [PSConsoleReadLine]::Insert('$CLIPPING')
     }
+}
+
+if ([version]"2.1.0" -le (Get-Module PSReadLine).Version) {
+    Set-PSReadlineOption -PredictionSource History
+    Set-PSReadLineKeyHandler -Key "ctrl+n" -Function AcceptNextSuggestionWord
 }
 
 function sum {
