@@ -3,31 +3,25 @@
 $progressPreference = "silentlyContinue"
 
 [System.Console]::OutputEncoding = [System.Text.Encoding]::GetEncoding("utf-8")
-"[{0}]`nOutput encoding: {1}" -f (Get-Date -Format "yyyy-MM-dd HH:mm"), [System.Console]::OutputEncoding.EncodingName | Write-Host
-
 function Reset-OutputEncodingToSJIS {
     [System.Console]::OutputEncoding = [System.Text.Encoding]::GetEncoding("shift_jis")
     "Output encoding: reset to default (shift_jis)" | Write-Host -ForegroundColor Yellow
 }
 
-Set-PSReadlineOption -HistoryNoDuplicates `
-    -BellStyle None `
-    -AddToHistoryHandler {
-    param ($command)
-    switch -regex ($command) {
-        "SKIPHISTORY" {return $false}
-    }
-    return $true
+Set-PSReadlineOption -HistoryNoDuplicates -BellStyle None
+if ([version]"2.1.0" -le (Get-Module PSReadLine).Version) {
+    Set-PSReadlineOption -PredictionSource History
+    Set-PSReadLineKeyHandler -Key "ctrl+n" -Function AcceptNextSuggestionWord
 }
 
 Set-PSReadLineKeyHandler -Key "ctrl+r" -ScriptBlock {
     [PSConsoleReadLine]::RevertLine()
-    [PSConsoleReadLine]::Insert('<#SKIPHISTORY#> . $PROFILE')
+    [PSConsoleReadLine]::Insert('. $PROFILE')
     [PSConsoleReadLine]::AcceptLine()
 }
 Set-PSReadLineKeyHandler -Key "ctrl+d" -ScriptBlock {
     [PSConsoleReadLine]::RevertLine()
-    [PSConsoleReadLine]::Insert('<#SKIPHISTORY#> exit')
+    [PSConsoleReadLine]::Insert('exit')
     [PSConsoleReadLine]::AcceptLine()
 }
 Set-PSReadLineKeyHandler -Key "alt+c" -ScriptBlock {
@@ -58,11 +52,6 @@ Set-PSReadLineKeyHandler -Key "ctrl+V", "alt+p" -ScriptBlock {
     if ($line.Trim() -eq "") {
         [PSConsoleReadLine]::Insert('$CLIPPING')
     }
-}
-
-if ([version]"2.1.0" -le (Get-Module PSReadLine).Version) {
-    Set-PSReadlineOption -PredictionSource History
-    Set-PSReadLineKeyHandler -Key "ctrl+n" -Function AcceptNextSuggestionWord
 }
 
 function sum {
