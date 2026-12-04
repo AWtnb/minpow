@@ -3,7 +3,7 @@
 $progressPreference = "silentlyContinue"
 
 [System.Console]::OutputEncoding = [System.Text.Encoding]::GetEncoding("utf-8")
-"Output encoding: {0}" -f [System.Console]::OutputEncoding.EncodingName | Write-Host -ForegroundColor Yellow
+"[{0}]`nOutput encoding: {1}" -f (Get-Date -Format "yyyy-MM-dd HH:mm"), [System.Console]::OutputEncoding.EncodingName | Write-Host
 
 function Reset-OutputEncodingToSJIS {
     [System.Console]::OutputEncoding = [System.Text.Encoding]::GetEncoding("shift_jis")
@@ -126,39 +126,6 @@ function rl {
     }
 }
 
-function fzghq {
-    $root = (ghq root).Trim()
-    $result = @(ghq list | fzf --expect="ctrl-n")
-    if ($result.Count -eq 0) {
-        return
-    }
-
-    $key = $result[0]
-    if ($result.Count -lt 2) {
-        return
-    }
-
-    $selected = $result[1]
-    if ([string]::IsNullOrEmpty($selected)) {
-        return
-    }
-
-    $path = Join-Path $root $selected
-
-    if ($key -eq "ctrl-n") {
-        code $path
-        return
-    }
-
-    Set-Location $path
-}
-
-Set-PSReadLineKeyHandler -Key "ctrl+g" -ScriptBlock {
-    [PSConsoleReadLine]::RevertLine()
-    [PSConsoleReadLine]::Insert('<#SKIPHISTORY#> fzghq')
-    [PSConsoleReadLine]::AcceptLine()
-}
-
 function fromTSV {
     param(
         [switch]$headerless
@@ -177,13 +144,15 @@ function fromTSV {
 }
 
 function prompt {
+    "[PS]" | Write-Host -NoNewline -ForegroundColor DarkGray
     $p = $pwd.ProviderPath
-    $d = ($p | Split-Path -Parent)
-    if ($d -and -not $d.EndsWith("\")) {$d += "\"}
-    $d | Write-Host -ForegroundColor DarkGray -NoNewline
-    $l = $p | Split-Path -Leaf
-    $color = if ($l -eq "desktop") { "Blue" } else { "Magenta" }
-    $l | Write-Host -ForegroundColor $color
+    if ($p -eq $env:USERPROFILE) {
+        "~" | Write-Host -ForegroundColor Blue
+    }
+    else {
+        $p.Replace($env:USERPROFILE, "~") | Write-Host -ForegroundColor Blue
+    }
+
     return "> "
 }
 

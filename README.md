@@ -1,4 +1,4 @@
-# Minimal PowerShell Customize 🐚
+# minpow - Minimal PowerShell Customize 🐚
 
 ## Install
 

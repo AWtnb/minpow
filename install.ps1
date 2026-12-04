@@ -12,5 +12,5 @@ else {
     $target = Join-Path $documents "PowerShell"
 }
 
-Remove-Item -Path $target -Recurse -Force
+Remove-Item -Path $target -Recurse -Force -ErrorAction SilentlyContinue
 New-Item -Path $target -Value $source -ItemType Junction -Force
