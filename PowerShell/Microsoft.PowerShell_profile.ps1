@@ -14,7 +14,7 @@ if ([version]"2.1.0" -le (Get-Module PSReadLine).Version) {
     Set-PSReadLineKeyHandler -Key "ctrl+n" -Function AcceptNextSuggestionWord
 }
 
-Set-PSReadLineKeyHandler -Key "ctrl+m" -Function MenuComplete
+Set-PSReadLineKeyHandler -Key "tab" -Function MenuComplete
 Set-PSReadLineKeyHandler -Key "ctrl+u" -Function RevertLine
 Set-PSReadLineKeyHandler -Key "alt+r" -ScriptBlock {
     [PSConsoleReadLine]::RevertLine()
