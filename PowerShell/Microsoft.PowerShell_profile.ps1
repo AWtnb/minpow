@@ -14,6 +14,7 @@ if ([version]"2.1.0" -le (Get-Module PSReadLine).Version) {
     Set-PSReadLineKeyHandler -Key "ctrl+n" -Function AcceptNextSuggestionWord
 }
 
+Set-PSReadLineKeyHandler -Key "ctrl+m" -Function MenuComplete
 Set-PSReadLineKeyHandler -Key "ctrl+u" -Function RevertLine
 Set-PSReadLineKeyHandler -Key "alt+r" -ScriptBlock {
     [PSConsoleReadLine]::RevertLine()
@@ -71,7 +72,7 @@ Set-PSReadLineKeyHandler -Key "ctrl+g" -ScriptBlock {
         return
     }
 
-    $path = Join-Path "~" "ghq" $selected
+    $path = "~" | Join-Path -ChildPath "ghq" | Join-Path -ChildPath $selected
     $cmd = if ($key -eq "ctrl-n") { "code" } else { "cd" }
     [PSConsoleReadLine]::Insert($cmd + " " + $path)
 }
