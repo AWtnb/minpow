@@ -7,43 +7,54 @@ if ([version]"2.1.0" -le (Get-Module PSReadLine).Version) {
 }
 
 Set-PSReadLineKeyHandler -Key "tab" -Function MenuComplete
+
 Set-PSReadLineKeyHandler -Key "ctrl+u" -Function RevertLine
+
 Set-PSReadLineKeyHandler -Key "alt+f" -ScriptBlock {
     [PSConsoleReadLine]::RevertLine()
     [PSConsoleReadLine]::Insert('xefm --left . --right ~/Desktop')
     [PSConsoleReadLine]::AcceptLine()
 }
+
 Set-PSReadLineKeyHandler -Key "alt+r" -ScriptBlock {
     [PSConsoleReadLine]::RevertLine()
     [PSConsoleReadLine]::Insert('. $PROFILE')
     [PSConsoleReadLine]::AcceptLine()
 }
+
 Set-PSReadLineKeyHandler -Key "ctrl+d" -ScriptBlock {
     [PSConsoleReadLine]::RevertLine()
     [PSConsoleReadLine]::Insert('exit')
     [PSConsoleReadLine]::AcceptLine()
 }
+
 Set-PSReadLineKeyHandler -Key "alt+c" -ScriptBlock {
     [PSConsoleReadLine]::Insert('|scb')
 }
+
 Set-PSReadLineKeyHandler -Key "alt+l" -ScriptBlock {
     [PSConsoleReadLine]::Insert('|')
 }
+
 Set-PSReadLineKeyHandler -Key "alt+v" -ScriptBlock {
     [PSConsoleReadLine]::Insert("|sv ")
 }
+
 Set-PSReadLineKeyHandler -Key "ctrl+k,s" -ScriptBlock {
     [PSConsoleReadLine]::Insert("|select -")
     [PSConsoleReadLine]::MenuComplete()
 }
+
 Set-PSReadLineKeyHandler -Key "ctrl+k,w" -ScriptBlock {
     [PSConsoleReadLine]::Insert("|?{}")
     [PSConsoleReadLine]::BackwardChar()
 }
+
 Set-PSReadLineKeyHandler -Key "ctrl+k,f" -ScriptBlock {
     [PSConsoleReadLine]::Insert("|%{}")
     [PSConsoleReadLine]::BackwardChar()
 }
+
 Set-PSReadLineKeyHandler -Key "ctrl+V", "alt+p" -ScriptBlock {
     (Get-Clipboard).Split("`n").ForEach({$_.Replace("`r", "")}) | Set-Variable -Name "CLIPPING" -Scope Global
     $line = $pos = $null
@@ -72,4 +83,87 @@ Set-PSReadLineKeyHandler -Key "ctrl+g" -ScriptBlock {
     $path = "~" | Join-Path -ChildPath "ghq" | Join-Path -ChildPath $selected
     $cmd = if ($key -eq "ctrl-n") { "code" } else { "cd" }
     [PSConsoleReadLine]::Insert($cmd + " " + $path)
+    [PSConsoleReadLine]::AcceptLine()
+}
+
+Set-PSReadLineKeyHandler -Key "alt+w" -BriefDescription "WrapLineByParenthesis" -LongDescription "Wrap the entire line and move the cursor after the closing parenthesis or wrap selected string" -ScriptBlock {
+    $selectionStart = $null
+    $selectionLength = $null
+    [PSConsoleReadLine]::GetSelectionState([ref]$selectionStart, [ref]$selectionLength)
+    $line = $null
+    $cursor = $null
+    [PSConsoleReadLine]::GetBufferState([ref]$line, [ref]$cursor)
+    if ($selectionStart -ne -1) {
+        [PSConsoleReadLine]::Replace($selectionStart, $selectionLength, "(" + $line.SubString($selectionStart, $selectionLength) + ")")
+        [PSConsoleReadLine]::SetCursorPosition($selectionStart + $selectionLength + 2)
+    }
+    else {
+        [PSConsoleReadLine]::Replace(0, $line.Length, '(' + $line + ')')
+        [PSConsoleReadLine]::EndOfLine()
+    }
+}
+
+Set-PSReadLineKeyHandler -Key "(","{","[" -BriefDescription "InsertPairedBraces" -LongDescription "Insert matching braces or wrap selection by matching braces" -ScriptBlock {
+    param($key, $arg)
+    $openChar = $key.KeyChar
+    $closeChar = switch ($openChar) {
+        <#case#> "(" { [char]")"; break }
+        <#case#> "{" { [char]"}"; break }
+        <#case#> "[" { [char]"]"; break }
+    }
+
+    $selectionStart = $null
+    $selectionLength = $null
+    [PSConsoleReadLine]::GetSelectionState([ref]$selectionStart, [ref]$selectionLength)
+    $line = $null
+    $cursor = $null
+    [PSConsoleReadLine]::GetBufferState([ref]$line, [ref]$cursor)
+
+    if ($selectionStart -ne -1) {
+        [PSConsoleReadLine]::Replace($selectionStart, $selectionLength, $openChar + $line.SubString($selectionStart, $selectionLength) + $closeChar)
+        [PSConsoleReadLine]::SetCursorPosition($selectionStart + $selectionLength + 2)
+        return
+    }
+    
+    $nOpen = [regex]::Matches($line, [regex]::Escape($openChar)).Count
+    $nClose = [regex]::Matches($line, [regex]::Escape($closeChar)).Count
+    if ($nOpen -ne $nClose) {
+        [PSConsoleReadLine]::Insert($openChar)
+    }
+    else {
+        [PSConsoleReadLine]::Insert($openChar + $closeChar)
+        [PSConsoleReadLine]::BackwardChar()
+    }
+}
+
+Set-PSReadLineKeyHandler -Key '"',"'" -BriefDescription "smartQuotation" -LongDescription "Put quotation marks and move the cursor between them or put marks around the selection" -ScriptBlock {
+    param($key, $arg)
+    $mark = $key.KeyChar
+
+    $selectionStart = $null
+    $selectionLength = $null
+    [PSConsoleReadLine]::GetSelectionState([ref]$selectionStart, [ref]$selectionLength)
+    $line = $null
+    $cursor = $null
+    [PSConsoleReadLine]::GetBufferState([ref]$line, [ref]$cursor)
+
+    if ($selectionStart -ne -1) {
+        [PSConsoleReadLine]::Replace($selectionStart, $selectionLength, $mark + $line.SubString($selectionStart, $selectionLength) + $mark)
+        [PSConsoleReadLine]::SetCursorPosition($selectionStart + $selectionLength + 2)
+        return
+    }
+
+    if ($line[$cursor] -eq $mark) {
+        [PSConsoleReadLine]::SetCursorPosition($cursor + 1)
+        return
+    }
+
+    $nMark = [regex]::Matches($line, $mark).Count
+    if ($nMark % 2 -eq 1) {
+        [PSConsoleReadLine]::Insert($mark)
+    }
+    else {
+        [PSConsoleReadLine]::Insert($mark + $mark)
+        [PSConsoleReadLine]::BackwardChar()
+    }
 }
