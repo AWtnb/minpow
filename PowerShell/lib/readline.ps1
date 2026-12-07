@@ -86,6 +86,28 @@ Set-PSReadLineKeyHandler -Key "ctrl+g" -ScriptBlock {
     [PSConsoleReadLine]::AcceptLine()
 }
 
+Set-PSReadLineKeyHandler -Key "ctrl+r" -BriefDescription "FzfHistory" -LongDescription "Select command history with fzf and insert it into the buffer" -ScriptBlock {
+    $historyPath = (Get-PSReadLineOption).HistorySavePath
+    if (-not (Test-Path $historyPath)) {
+        return
+    }
+
+    $line = $null
+    $cursor = $null
+    [PSConsoleReadLine]::GetBufferState([ref]$line, [ref]$cursor)
+
+    $history = Get-Content $historyPath | Select-Object -Unique
+    [array]::Reverse($history)
+
+    $selected = $history | fzf --no-sort --query="$line"
+    if ([string]::IsNullOrEmpty($selected)) {
+        return
+    }
+
+    [PSConsoleReadLine]::Replace(0, $line.Length, $selected)
+    [PSConsoleReadLine]::EndOfLine()
+}
+
 Set-PSReadLineKeyHandler -Key "alt+w" -BriefDescription "WrapLineByParenthesis" -LongDescription "Wrap the entire line and move the cursor after the closing parenthesis or wrap selected string" -ScriptBlock {
     $selectionStart = $null
     $selectionLength = $null
