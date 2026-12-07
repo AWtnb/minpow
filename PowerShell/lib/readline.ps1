@@ -1,6 +1,17 @@
 using namespace Microsoft.PowerShell
 
-Set-PSReadlineOption -HistoryNoDuplicates -BellStyle None
+Set-PSReadlineOption -HistoryNoDuplicates -BellStyle None -AddToHistoryHandler {
+    param ([string]$line)
+    if ($line -eq "exit") { return $false }
+    if ($line.StartsWith(".")) {
+        $parts = $line -split "\s+"
+        if ($parts.Count -eq 2 -and $parts[-1] -eq '$PROFILE') {
+            return $false
+        }
+    }
+    return $true
+}
+
 if ([version]"2.1.0" -le (Get-Module PSReadLine).Version) {
     Set-PSReadlineOption -PredictionSource History
     Set-PSReadLineKeyHandler -Key "ctrl+n" -Function AcceptNextSuggestionWord
@@ -10,52 +21,52 @@ Set-PSReadLineKeyHandler -Key "tab" -Function MenuComplete
 
 Set-PSReadLineKeyHandler -Key "ctrl+u" -Function RevertLine
 
-Set-PSReadLineKeyHandler -Key "alt+f" -ScriptBlock {
+Set-PSReadLineKeyHandler -Key "alt+f" -BriefDescription "OpenXefm" -LongDescription "Open xefm with the current directory on the left and the Desktop on the right" -ScriptBlock {
     [PSConsoleReadLine]::RevertLine()
     [PSConsoleReadLine]::Insert('xefm --left . --right ~/Desktop')
     [PSConsoleReadLine]::AcceptLine()
 }
 
-Set-PSReadLineKeyHandler -Key "alt+r" -ScriptBlock {
+Set-PSReadLineKeyHandler -Key "alt+r" -BriefDescription "ReloadProfile" -LongDescription "Replace the current command line with '. $PROFILE' and execute it" -ScriptBlock {
     [PSConsoleReadLine]::RevertLine()
     [PSConsoleReadLine]::Insert('. $PROFILE')
     [PSConsoleReadLine]::AcceptLine()
 }
 
-Set-PSReadLineKeyHandler -Key "ctrl+d" -ScriptBlock {
+Set-PSReadLineKeyHandler -Key "ctrl+d" -BriefDescription "Exit" -LongDescription "Replace the current command line with 'exit' and execute it" -ScriptBlock {
     [PSConsoleReadLine]::RevertLine()
     [PSConsoleReadLine]::Insert('exit')
     [PSConsoleReadLine]::AcceptLine()
 }
 
-Set-PSReadLineKeyHandler -Key "alt+c" -ScriptBlock {
+Set-PSReadLineKeyHandler -Key "alt+c" -BriefDescription "AppendSetClipboardPipeline" -LongDescription "Insert '|scb' at the current cursor position" -ScriptBlock {
     [PSConsoleReadLine]::Insert('|scb')
 }
 
-Set-PSReadLineKeyHandler -Key "alt+l" -ScriptBlock {
+Set-PSReadLineKeyHandler -Key "alt+l" -BriefDescription "InsertPipelineOperator" -LongDescription "Insert a pipeline operator at the current cursor position" -ScriptBlock {
     [PSConsoleReadLine]::Insert('|')
 }
 
-Set-PSReadLineKeyHandler -Key "alt+v" -ScriptBlock {
+Set-PSReadLineKeyHandler -Key "alt+v" -BriefDescription "AppendSetVariablePipeline" -LongDescription "Insert '|sv ' at the current cursor position" -ScriptBlock {
     [PSConsoleReadLine]::Insert("|sv ")
 }
 
-Set-PSReadLineKeyHandler -Key "ctrl+k,s" -ScriptBlock {
+Set-PSReadLineKeyHandler -Key "ctrl+k,s" -BriefDescription "InsertSelectPipeline" -LongDescription "Insert '|select -' and open menu completion" -ScriptBlock {
     [PSConsoleReadLine]::Insert("|select -")
     [PSConsoleReadLine]::MenuComplete()
 }
 
-Set-PSReadLineKeyHandler -Key "ctrl+k,w" -ScriptBlock {
+Set-PSReadLineKeyHandler -Key "ctrl+k,w" -BriefDescription "InsertWherePipeline" -LongDescription "Insert '|?{}' and move the cursor inside the braces" -ScriptBlock {
     [PSConsoleReadLine]::Insert("|?{}")
     [PSConsoleReadLine]::BackwardChar()
 }
 
-Set-PSReadLineKeyHandler -Key "ctrl+k,f" -ScriptBlock {
+Set-PSReadLineKeyHandler -Key "ctrl+k,f" -BriefDescription "InsertForEachPipeline" -LongDescription "Insert '|%{}' and move the cursor inside the braces" -ScriptBlock {
     [PSConsoleReadLine]::Insert("|%{}")
     [PSConsoleReadLine]::BackwardChar()
 }
 
-Set-PSReadLineKeyHandler -Key "ctrl+V", "alt+p" -ScriptBlock {
+Set-PSReadLineKeyHandler -Key "ctrl+V", "alt+p" -BriefDescription "StoreClipboardAsVariable" -LongDescription 'Store clipboard text in the global $CLIPPING variable and insert ''$CLIPPING'' when the line is empty' -ScriptBlock {
     (Get-Clipboard).Split("`n").ForEach({$_.Replace("`r", "")}) | Set-Variable -Name "CLIPPING" -Scope Global
     $line = $pos = $null
     [PSConsoleReadLine]::GetBufferState([ref]$line, [ref]$pos)
@@ -64,7 +75,7 @@ Set-PSReadLineKeyHandler -Key "ctrl+V", "alt+p" -ScriptBlock {
     }
 }
 
-Set-PSReadLineKeyHandler -Key "ctrl+g" -ScriptBlock {
+Set-PSReadLineKeyHandler -Key "ctrl+g" -BriefDescription "OpenGhqRepository" -LongDescription "Select a ghq repository with fzf, then change directory or open it in VS Code" -ScriptBlock {
     $result = @(ghq list | fzf --expect="ctrl-n")
     if ($result.Count -eq 0) {
         return
