@@ -1,9 +1,14 @@
 ﻿$progressPreference = "silentlyContinue"
 
+if (-not $script:InitialOutputEncoding) {
+    $script:InitialOutputEncoding = [System.Console]::OutputEncoding
+}
+
 [System.Console]::OutputEncoding = [System.Text.Encoding]::GetEncoding("utf-8")
-function Reset-OutputEncodingToSJIS {
-    [System.Console]::OutputEncoding = [System.Text.Encoding]::GetEncoding("shift_jis")
-    "Output encoding: reset to default (shift_jis)" | Write-Host -ForegroundColor Yellow
+
+function Reset-OutputEncoding {
+    [System.Console]::OutputEncoding = $script:InitialOutputEncoding
+    "Output encoding: reset to initial ($($script:InitialOutputEncoding.WebName))" | Write-Host -ForegroundColor Yellow
 }
 
 foreach ($psFile in @($PROFILE | Split-Path -Parent | Join-Path -ChildPath "lib" | Get-ChildItem)) {
@@ -13,7 +18,6 @@ foreach ($psFile in @($PROFILE | Split-Path -Parent | Join-Path -ChildPath "lib"
 }
 
 function prompt {
-    "[PS]" | Write-Host -NoNewline -ForegroundColor DarkGray
     $p = $pwd.ProviderPath
     if ($p -eq $env:USERPROFILE) {
         "~" | Write-Host -ForegroundColor Blue
