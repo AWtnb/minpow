@@ -17,7 +17,7 @@ install.cmd -WindowsPowerShell
 [zoxide](https://github.com/ajeetdsouza/zoxide)
 
 ```
-scoop install zoxide
+winget install ajeetdsouza.zoxide
 ```
 
 [uni](https://github.com/arp242/uni) (with [chocolatey](https://chocolatey.org/install#individual))
