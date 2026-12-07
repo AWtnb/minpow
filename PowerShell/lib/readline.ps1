@@ -110,7 +110,7 @@ Set-PSReadLineKeyHandler -Key "ctrl+r" -BriefDescription "FzfHistory" -LongDescr
     $history = Get-Content $historyPath | Select-Object -Unique
     [array]::Reverse($history)
 
-    $selected = $history | fzf --no-sort --query="$line"
+    $selected = $history | fzf --query="$line"
     if ([string]::IsNullOrEmpty($selected)) {
         return
     }
