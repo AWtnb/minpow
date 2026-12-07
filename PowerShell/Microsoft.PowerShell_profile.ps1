@@ -16,6 +16,11 @@ if ([version]"2.1.0" -le (Get-Module PSReadLine).Version) {
 
 Set-PSReadLineKeyHandler -Key "tab" -Function MenuComplete
 Set-PSReadLineKeyHandler -Key "ctrl+u" -Function RevertLine
+Set-PSReadLineKeyHandler -Key "alt+f" -ScriptBlock {
+    [PSConsoleReadLine]::RevertLine()
+    [PSConsoleReadLine]::Insert('xefm --left . --right ~/Desktop')
+    [PSConsoleReadLine]::AcceptLine()
+}
 Set-PSReadLineKeyHandler -Key "alt+r" -ScriptBlock {
     [PSConsoleReadLine]::RevertLine()
     [PSConsoleReadLine]::Insert('. $PROFILE')
@@ -76,6 +81,8 @@ Set-PSReadLineKeyHandler -Key "ctrl+g" -ScriptBlock {
     $cmd = if ($key -eq "ctrl-n") { "code" } else { "cd" }
     [PSConsoleReadLine]::Insert($cmd + " " + $path)
 }
+
+function code. { code $PWD.Path }
 
 function sum {
     $n = 0
