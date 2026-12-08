@@ -23,21 +23,5 @@ foreach ($psFile in @($PROFILE | Split-Path -Parent | Join-Path -ChildPath "lib"
     . $psFile.FullName
 }
 
-
-function prompt {
-    if ($script:IsWindowsPowerShell) {
-        Write-Host "[Win]" -ForegroundColor DarkGray -NoNewline
-    }
-    $p = $pwd.ProviderPath
-    if ($p -eq $env:USERPROFILE) {
-        "~" | Write-Host -ForegroundColor Blue
-    }
-    else {
-        $p.Replace($env:USERPROFILE, "~") | Write-Host -ForegroundColor Blue
-    }
-
-    return "> "
-}
-
 # https://github.com/ajeetdsouza/zoxide
 Invoke-Expression (& { (zoxide init powershell | Out-String) })
