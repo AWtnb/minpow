@@ -12,7 +12,7 @@ Set-PSReadlineOption -HistoryNoDuplicates -BellStyle None -AddToHistoryHandler {
     return $true
 }
 
-if ([version]"2.1.0" -le (Get-Module PSReadLine).Version) {
+if ((Get-Module PSReadLine).Version -ge [version]"2.1.0") {
     Set-PSReadlineOption -PredictionSource History
     Set-PSReadLineKeyHandler -Key "ctrl+n" -Function AcceptNextSuggestionWord
 }

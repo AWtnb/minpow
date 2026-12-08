@@ -17,7 +17,12 @@ foreach ($psFile in @($PROFILE | Split-Path -Parent | Join-Path -ChildPath "lib"
     . $psFile.FullName
 }
 
+$script:IsWindowsPowerShell = (Get-Module PSReadLine).Version -lt [version]"2.1.0"
+
 function prompt {
+    if ($script:IsWindowsPowerShell) {
+        Write-Host "[Win]" -ForegroundColor DarkGray -NoNewline
+    }
     $p = $pwd.ProviderPath
     if ($p -eq $env:USERPROFILE) {
         "~" | Write-Host -ForegroundColor Blue
