@@ -110,7 +110,7 @@ Set-PSReadLineKeyHandler -Key "ctrl+r" -BriefDescription "FzfHistory" -LongDescr
     $cursor = $null
     [PSConsoleReadLine]::GetBufferState([ref]$line, [ref]$cursor)
 
-    $selected = $history | fzf --query="$line"
+    $selected = $history | fzf --no-sort --query="$line"
     if ([string]::IsNullOrEmpty($selected)) {
         return
     }
@@ -133,70 +133,5 @@ Set-PSReadLineKeyHandler -Key "alt+w" -BriefDescription "WrapLineByParenthesis" 
     else {
         [PSConsoleReadLine]::Replace(0, $line.Length, '(' + $line + ')')
         [PSConsoleReadLine]::EndOfLine()
-    }
-}
-
-Set-PSReadLineKeyHandler -Key "(","{","[" -BriefDescription "InsertPairedBraces" -LongDescription "Insert matching braces or wrap selection by matching braces" -ScriptBlock {
-    param($key, $arg)
-    $openChar = $key.KeyChar
-    $closeChar = switch ($openChar) {
-        <#case#> "(" { [char]")"; break }
-        <#case#> "{" { [char]"}"; break }
-        <#case#> "[" { [char]"]"; break }
-    }
-
-    $selectionStart = $null
-    $selectionLength = $null
-    [PSConsoleReadLine]::GetSelectionState([ref]$selectionStart, [ref]$selectionLength)
-    $line = $null
-    $cursor = $null
-    [PSConsoleReadLine]::GetBufferState([ref]$line, [ref]$cursor)
-
-    if ($selectionStart -ne -1) {
-        [PSConsoleReadLine]::Replace($selectionStart, $selectionLength, $openChar + $line.SubString($selectionStart, $selectionLength) + $closeChar)
-        [PSConsoleReadLine]::SetCursorPosition($selectionStart + $selectionLength + 2)
-        return
-    }
-    
-    $nOpen = [regex]::Matches($line, [regex]::Escape($openChar)).Count
-    $nClose = [regex]::Matches($line, [regex]::Escape($closeChar)).Count
-    if ($nOpen -ne $nClose) {
-        [PSConsoleReadLine]::Insert($openChar)
-    }
-    else {
-        [PSConsoleReadLine]::Insert($openChar + $closeChar)
-        [PSConsoleReadLine]::BackwardChar()
-    }
-}
-
-Set-PSReadLineKeyHandler -Key '"',"'" -BriefDescription "smartQuotation" -LongDescription "Put quotation marks and move the cursor between them or put marks around the selection" -ScriptBlock {
-    param($key, $arg)
-    $mark = $key.KeyChar
-
-    $selectionStart = $null
-    $selectionLength = $null
-    [PSConsoleReadLine]::GetSelectionState([ref]$selectionStart, [ref]$selectionLength)
-    $line = $null
-    $cursor = $null
-    [PSConsoleReadLine]::GetBufferState([ref]$line, [ref]$cursor)
-
-    if ($selectionStart -ne -1) {
-        [PSConsoleReadLine]::Replace($selectionStart, $selectionLength, $mark + $line.SubString($selectionStart, $selectionLength) + $mark)
-        [PSConsoleReadLine]::SetCursorPosition($selectionStart + $selectionLength + 2)
-        return
-    }
-
-    if ($line[$cursor] -eq $mark) {
-        [PSConsoleReadLine]::SetCursorPosition($cursor + 1)
-        return
-    }
-
-    $nMark = [regex]::Matches($line, $mark).Count
-    if ($nMark % 2 -eq 1) {
-        [PSConsoleReadLine]::Insert($mark)
-    }
-    else {
-        [PSConsoleReadLine]::Insert($mark + $mark)
-        [PSConsoleReadLine]::BackwardChar()
     }
 }

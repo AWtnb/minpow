@@ -4,11 +4,17 @@ if (-not $script:InitialOutputEncoding) {
     $script:InitialOutputEncoding = [System.Console]::OutputEncoding
 }
 
-[System.Console]::OutputEncoding = [System.Text.Encoding]::GetEncoding("utf-8")
+$script:IsWindowsPowerShell = (Get-Module PSReadLine).Version -lt [version]"2.1.0"
+if ($script:IsWindowsPowerShell) {
+    [System.Console]::OutputEncoding = [System.Text.Encoding]::GetEncoding("utf-8")
 
-function Reset-OutputEncoding {
-    [System.Console]::OutputEncoding = $script:InitialOutputEncoding
-    "Output encoding: reset to initial ($($script:InitialOutputEncoding.WebName))" | Write-Host -ForegroundColor Yellow
+    Write-Host "Changed output encoding to UTF-8 for Windows PowerShell (PSReadLine < 2.1.0)" -ForegroundColor Yellow
+    Write-Host "Use 'Reset-OutputEncoding' to reset it back to the initial encoding" -ForegroundColor Yellow
+
+    function Reset-OutputEncoding {
+        [System.Console]::OutputEncoding = $script:InitialOutputEncoding
+        "Output encoding: reset to initial ($($script:InitialOutputEncoding.WebName))" | Write-Host -ForegroundColor Yellow
+    }
 }
 
 foreach ($psFile in @($PROFILE | Split-Path -Parent | Join-Path -ChildPath "lib" | Get-ChildItem)) {
@@ -17,7 +23,6 @@ foreach ($psFile in @($PROFILE | Split-Path -Parent | Join-Path -ChildPath "lib"
     . $psFile.FullName
 }
 
-$script:IsWindowsPowerShell = (Get-Module PSReadLine).Version -lt [version]"2.1.0"
 
 function prompt {
     if ($script:IsWindowsPowerShell) {
