@@ -39,6 +39,11 @@ Set-PSReadLineKeyHandler -Key "ctrl+d" -BriefDescription "Exit" -LongDescription
     [PSConsoleReadLine]::AcceptLine()
 }
 
+Set-PSReadLineKeyHandler -Key "alt+i" -BriefDescription "InsertDesktopPath" -LongDescription "Insert the path to the Desktop" -ScriptBlock {
+    [PSConsoleReadLine]::Insert('~\Desktop\')
+    [PSConsoleReadLine]::MenuComplete()
+}
+
 Set-PSReadLineKeyHandler -Key "alt+c" -BriefDescription "AppendSetClipboardPipeline" -LongDescription "Insert '|scb' at the current cursor position" -ScriptBlock {
     [PSConsoleReadLine]::Insert('|scb')
 }
