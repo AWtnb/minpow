@@ -2,6 +2,7 @@ using namespace Microsoft.PowerShell
 
 Set-PSReadlineOption -HistoryNoDuplicates -BellStyle None -AddToHistoryHandler {
     param ([string]$line)
+    if ($line -eq "r") { return $false }
     if ($line -eq "exit") { return $false }
     if ($line.StartsWith(".")) {
         $parts = $line -split "\s+"
