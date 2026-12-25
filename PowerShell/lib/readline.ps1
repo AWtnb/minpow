@@ -72,7 +72,7 @@ Set-PSReadLineKeyHandler -Key "ctrl+k,f" -BriefDescription "InsertForEachPipelin
     [PSConsoleReadLine]::BackwardChar()
 }
 
-Set-PSReadLineKeyHandler -Key "ctrl+V", "alt+p" -BriefDescription "StoreClipboardAsVariable" -LongDescription 'Store clipboard text in the global $CLIPPING variable and insert ''$CLIPPING'' when the line is empty' -ScriptBlock {
+Set-PSReadLineKeyHandler -Key "alt+p" -BriefDescription "StoreClipboardAsVariable" -LongDescription 'Store clipboard text in the global $CLIPPING variable and insert ''$CLIPPING'' when the line is empty' -ScriptBlock {
     (Get-Clipboard).Split("`n").ForEach({$_.Replace("`r", "")}) | Set-Variable -Name "CLIPPING" -Scope Global
     $line = $pos = $null
     [PSConsoleReadLine]::GetBufferState([ref]$line, [ref]$pos)
