@@ -1,4 +1,4 @@
-$null = New-Module -Name PromptPrivate -ScriptBlock {
+New-Module -Name PromptPrivate -ScriptBlock {
     $script:Esc = [char]27
 
     <#
@@ -147,11 +147,18 @@ $null = New-Module -Name PromptPrivate -ScriptBlock {
     .SYNOPSIS
     Build the prompt: dir, git status and remote link on the first line,
     and the indicator on the second line.
+    When running as a subshell of xefm (XEFM_ACTIVE=1), a "[xefm]" badge is prepended.
     #>
     function Get-PromptText {
         param([bool]$Success)
 
-        $parts = @(Get-PromptDir)
+        $parts = @()
+
+        if ($env:XEFM_ACTIVE -eq "1") {
+            $parts += Format-Ansi "[xefm]" "33;1"
+        }
+
+        $parts += Get-PromptDir
 
         $gitStatus = Get-PromptGitStatus
         if ($gitStatus) {
@@ -174,7 +181,7 @@ $null = New-Module -Name PromptPrivate -ScriptBlock {
 
     # Only the prompt builder is exported; helpers stay private to this module.
     Export-ModuleMember -Function Get-PromptText
-}
+} > $null
 
 # The global prompt function is a thin wrapper.
 # $? must be captured first because any later command overwrites it.
