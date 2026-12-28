@@ -18,7 +18,11 @@ if ((Get-Module PSReadLine).Version -ge [version]"2.1.0") {
     Set-PSReadLineKeyHandler -Key "ctrl+n" -Function AcceptNextSuggestionWord
 }
 
-Set-PSReadLineKeyHandler -Key "tab" -Function MenuComplete
+Set-PSReadLineKeyHandler -Key "alt+0" -ScriptBlock {
+    [PSConsoleReadLine]::RevertLine()
+    [PSConsoleReadLine]::Insert("cd ~/Desktop")
+    [PSConsoleReadLine]::AcceptLine()
+}
 
 Set-PSReadLineKeyHandler -Key "ctrl+u" -Function RevertLine
 
@@ -99,6 +103,7 @@ Set-PSReadLineKeyHandler -Key "ctrl+g" -BriefDescription "OpenGhqRepository" -Lo
 
     $path = "~" | Join-Path -ChildPath "ghq" | Join-Path -ChildPath $selected
     $cmd = if ($key -eq "ctrl-n") { "code" } else { "cd" }
+    [PSConsoleReadLine]::RevertLine()
     [PSConsoleReadLine]::Insert($cmd + " " + $path)
     [PSConsoleReadLine]::AcceptLine()
 }
